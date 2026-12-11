@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PEA Smart App</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--p:#4B2A7B;--a:#F5A623;--ink:#1F1535;--mut:#5E5575;--bg:#F6F4FA;--line:#DDD6EA;--warn:#FFF1D6;--warnt:#6B4300;--ok:#E3F4E8;--okt:#14532D}
+*{box-sizing:border-box}
+body{margin:0;background:#E9E4F2;font-family:'Noto Sans Thai',system-ui,sans-serif;color:var(--ink);display:flex;justify-content:center}
+.app{width:100%;max-width:430px;min-height:100vh;background:var(--bg);display:flex;flex-direction:column;position:relative}
+@media(min-width:500px){.app{margin:24px 0;min-height:0;height:880px;border-radius:28px;overflow:hidden;box-shadow:0 10px 40px rgba(75,42,123,.25)}}
+.screen{display:none;flex-direction:column;flex:1;min-height:0}
+.screen.on{display:flex}
+header{background:var(--p);color:#fff;padding:36px 20px 22px;display:flex;flex-direction:column;gap:6px}
+h1{margin:0;font-size:26px}
+header p{margin:0;font-size:15px}
+main{flex:1;padding:16px;display:flex;flex-direction:column;gap:12px;overflow-y:auto}
+.card{background:#fff;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.btn{height:52px;border:0;border-radius:14px;background:var(--p);color:#fff;font:700 17px inherit;display:flex;align-items:center;justify-content:center;text-decoration:none;width:100%;cursor:pointer;font-family:inherit}
+.btn.out{background:#fff;color:var(--p);border:2px solid var(--p)}
+.btn.sm{height:46px;font-size:16px}
+label{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:15px}
+input,select{height:50px;border:1.5px solid #B9AED0;border-radius:12px;padding:0 14px;font:400 16px inherit;font-family:inherit;background:#fff;color:var(--ink)}
+:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+.sp{flex:1}
+.mut{color:var(--mut);font-size:14px}
+.link{text-align:center;font-size:14px;font-weight:600;color:var(--p);padding:12px}
+nav{display:none;background:#fff}
+nav.on{display:flex}
+nav a{flex:1;height:72px;display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:13px;color:var(--mut);border-top:1px solid var(--line)}
+nav a.cur{color:var(--p);font-weight:700;border-top:4px solid var(--p)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{background:#fff;border-radius:16px;min-height:104px;padding:0 16px;display:flex;flex-direction:column;justify-content:center;gap:6px;text-decoration:none;color:var(--ink)}
+.tile b{font-size:16px}.tile small{font-size:12px;color:var(--mut)}
+.ic{width:44px;height:44px;border-radius:12px;background:var(--a);display:flex;align-items:center;justify-content:center}
+.ic svg{width:26px;height:26px;fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.big{font-size:30px;font-weight:700}
+.banner{background:var(--warn);color:var(--warnt);border-radius:16px;padding:14px 16px;font-size:15px;font-weight:600}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{padding:9px 14px;border-radius:20px;font:600 14px inherit;font-family:inherit;border:1.5px solid var(--p);background:#fff;color:var(--p);cursor:pointer;min-height:44px}
+.chip[aria-pressed=true]{background:var(--p);color:#fff}
+.tag{align-self:flex-start;background:var(--warn);color:var(--warnt);font-size:13px;font-weight:600;padding:4px 10px;border-radius:8px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.av{width:48px;height:48px;border-radius:50%;background:#D9CFEA;flex:none}
+.st{font-size:13px;font-weight:600;padding:2px 8px;border-radius:6px;background:var(--warn);color:var(--warnt)}
+.st.ok{background:var(--ok);color:var(--okt)}
+.step{display:flex;align-items:center;gap:14px}
+.step button{width:44px;height:44px;border-radius:12px;border:2px solid var(--p);background:#fff;color:var(--p);font:700 22px inherit;cursor:pointer}
+.qr{align-self:center;border:1px solid var(--line);border-radius:8px}
+.bar{height:10px;background:#EDE8F5;border-radius:5px;margin-top:6px}.bar i{display:block;height:100%;background:var(--p);border-radius:5px}
+.map{width:100%;height:auto;border-radius:16px;border:1px solid var(--line);display:block}
+.bad{color:#B42318!important;font-weight:600}
+.nitem{text-decoration:none;color:var(--ink)}.nitem.warn{background:var(--warn)}
+.toast{position:absolute;left:16px;right:16px;bottom:88px;background:var(--ink);color:#fff;border-radius:12px;padding:12px 16px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+</style>
+</head>
+<body>
+<div class="app">
+
+<section class="screen" id="home">
+<header><h1>สวัสดี คุณสมชาย</h1><p>ยินดีต้อนรับสู่ PEA Smart App</p>
+</header>
+<main>
+<div class="grid">
+<a class="tile" href="#payfull"><span class="ic"><svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></span><b>ชำระค่าไฟ</b><small>ดูบิลและจ่ายทันที</small></a>
+<a class="tile" href="#split"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2c2.9.4 5 2.8 5 5.8"/></svg></span><b>หารจ่าย</b><small>แบ่งจ่ายกับเพื่อน</small></a>
+<a class="tile" href="#area"><span class="ic"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94z"/></svg></span><b>เรียกช่างไฟ</b><small>จองช่างใกล้คุณ</small></a>
+<a class="tile" href="#news"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 4h13a1 1 0 0 1 1 1v14a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2z"/><path d="M8 8h6M8 12h6M8 16h4"/></svg></span><b>ข่าวสารไฟฟ้า</b><small>สถานการณ์ล่าสุด</small></a>
+<a class="tile" href="#history" style="grid-column:1/-1;min-height:84px;flex-direction:row;align-items:center;justify-content:flex-start;gap:14px"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><span><b style="display:block">ประวัติการใช้ไฟฟ้า</b><small>ดูหน่วยไฟรายเดือนและรายช่วงเวลา</small></span></a>
+<a class="tile" href="#viewers" style="grid-column:1/-1;min-height:84px;flex-direction:row;align-items:center;justify-content:flex-start;gap:14px"><span class="ic"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span><span><b style="display:block">ผู้ดูบัญชี</b><small>เพิ่มคนให้ดูข้อมูลได้ (ดูอย่างเดียว)</small></span></a>
+</div>
+<div class="card"><span class="mut">ค่าไฟเดือนนี้</span><span class="big">฿1,240.00</span><span>ครบกำหนด 25 พ.ย. 2569</span><a class="btn" href="#payfull">ชำระเลย</a></div>
+</main>
+</section>
+
+<section class="screen" id="area">
+<header><h1>เลือกพื้นที่</h1><p>เพื่อค้นหาช่างไฟที่ใกล้ที่สุดให้คุณ</p></header>
+<main>
+<button class="btn out" id="geo">ใช้ตำแหน่งปัจจุบันของฉัน</button>
+<div class="mut" style="text-align:center">หรือเลือกพื้นที่เอง</div>
+<label>จังหวัด<select id="prov"><option value="">เลือกจังหวัด</option></select></label>
+<label>เขต / อำเภอ<select id="dist" disabled><option value="">เลือกเขต / อำเภอ</option></select></label>
+<div style="display:flex;flex-direction:column;gap:8px"><b style="font-size:15px" id="subLbl">แขวง / ตำบล</b>
+<div class="chips" role="group" aria-labelledby="subLbl"><button class="chip" id="subSel" aria-pressed="true">เลือกจากรายการ</button><button class="chip" id="subTyp" aria-pressed="false">พิมพ์เอง</button></div>
+<select id="subList" aria-labelledby="subLbl" disabled><option value="">เลือกแขวง / ตำบล</option></select>
+<input id="sub" hidden placeholder="พิมพ์ชื่อแขวง / ตำบล" maxlength="40" autocomplete="off" aria-labelledby="subLbl" aria-describedby="subHint">
+<span class="mut" id="subHint" role="status" hidden style="font-size:13px">พิมพ์ได้เฉพาะตัวอักษร (ไม่รวมตัวเลข ช่องว่าง และสัญลักษณ์)</span></div>
+<label>รายละเอียดที่อยู่ (ไม่บังคับ)<input placeholder="บ้านเลขที่ ซอย ถนน"></label>
+<div class="sp"></div>
+<button class="btn" id="find">ค้นหาช่างไฟใกล้ฉัน</button>
+</main>
+</section>
+
+<section class="screen" id="tech">
+<header><h1>เรียกช่างไฟ</h1><p>เลือกบริการและช่างใกล้บ้านคุณ</p></header>
+<main>
+<div class="card row" style="flex-direction:row"><div><div class="mut" style="font-size:13px">พื้นที่ของคุณ</div><b id="areaTxt">ยังไม่ได้เลือกพื้นที่</b></div><a class="btn out sm" href="#area" style="width:auto;padding:0 16px">เปลี่ยน</a></div>
+<div class="chips" id="svc"><button class="chip" aria-pressed="true">ไฟดับในบ้าน</button><button class="chip" aria-pressed="false">ติดตั้งปลั๊กไฟ</button><button class="chip" aria-pressed="false">ตรวจระบบไฟ</button></div>
+<div id="techList" style="display:flex;flex-direction:column;gap:12px"></div>
+<div class="mut" style="text-align:center">ชื่อช่างและระยะทางเป็นข้อมูลตัวอย่าง</div>
+</main>
+</section>
+
+<section class="screen" id="split">
+<header><h1>ชำระแบบหารจ่าย</h1><p>แบ่งค่าไฟกับคนในบ้านหรือเพื่อน</p></header>
+<main>
+<div class="card"><span class="mut">ยอดค่าไฟรวม</span><span class="big">฿1,240.00</span>
+<div class="step"><span>จำนวนคนหาร</span><button id="minus" aria-label="ลดจำนวนคน">−</button><b id="n" style="font-size:20px">3</b><button id="plus" aria-label="เพิ่มจำนวนคน">+</button></div></div>
+<div class="card" id="people"></div>
+<div class="sp"></div>
+<button class="btn out" data-toast="ตัวอย่าง: ลิงก์ชวนเพื่อนจะสร้างในแอปจริง">ส่งลิงก์ชวนเพื่อนจ่าย</button>
+<a class="btn" href="#pay">ชำระส่วนของฉัน</a>
+</main>
+</section>
+
+<section class="screen" id="payfull">
+<header><h1>ชำระค่าไฟ</h1><p>จ่ายค่าไฟเต็มจำนวนด้วยตัวคุณเอง</p></header>
+<main>
+<div class="card"><div class="row"><span>ค่าไฟเดือน พ.ย. 2569</span><b>฿1,240.00</b></div><div class="row mut"><span>ปริมาณการใช้ไฟ</span><span>310 หน่วย</span></div><div class="row mut"><span>ครบกำหนดชำระ</span><span>25 พ.ย. 2569</span></div>
+<div class="row" style="border-top:1px solid var(--line);padding-top:10px"><b>ยอดที่ต้องชำระ</b><span class="big" style="color:var(--p)">฿1,240.00</span></div></div>
+<div class="card" style="align-items:center"><svg class="qr" id="pfQr" role="img" aria-label="QR Code ตัวอย่าง" width="200" height="200"></svg><b>สแกนเพื่อชำระ ฿1,240.00</b><span class="mut" style="font-size:13px">QR ตัวอย่าง · ใช้จ่ายจริงไม่ได้</span></div>
+<div class="sp"></div>
+<button class="btn" id="pfPaid">ฉันชำระแล้ว</button>
+<a class="link" href="#split">อยากหารจ่ายกับคนอื่น? ไปหน้าหารจ่าย</a>
+</main>
+</section>
+
+<section class="screen" id="pay">
+<header><h1>ชำระส่วนของฉัน</h1><p>สแกน QR ด้วยแอปธนาคารเพื่อจ่าย</p></header>
+<main>
+<div class="card"><div class="row"><span>ค่าไฟเต็มจำนวน</span><b>฿1,240.00</b></div><div class="row mut"><span id="payN">หารจ่าย 3 คน</span><span id="payEach"></span></div>
+<div class="row" style="border-top:1px solid var(--line);padding-top:10px"><b>ยอดที่คุณต้องจ่าย</b><span class="big" style="color:var(--p)" id="mine">฿413.33</span></div></div>
+<div class="card" style="align-items:center"><svg class="qr" id="qr" role="img" aria-label="QR Code ตัวอย่าง" width="200" height="200"></svg><b id="qrCap"></b><span class="mut" style="font-size:13px">QR ตัวอย่าง · ใช้จ่ายจริงไม่ได้</span></div>
+<div class="sp"></div>
+<button class="btn out" data-toast="ตัวอย่าง: บันทึก QR ได้ในแอปจริง">บันทึก QR ลงเครื่อง</button>
+<button class="btn" id="paid">ฉันชำระแล้ว</button>
+</main>
+</section>
+
+<section class="screen" id="news">
+<header><h1>ข่าวสารไฟฟ้า</h1><p>สถานการณ์ไฟฟ้าในประเทศไทย</p></header>
+<main>
+<div class="chips" id="cats"><button class="chip" data-c="all" aria-pressed="true">ทั้งหมด</button><button class="chip" data-c="out" aria-pressed="false">ไฟดับ</button><button class="chip" data-c="ann" aria-pressed="false">ประกาศ</button><button class="chip" data-c="tip" aria-pressed="false">ประหยัดไฟ</button></div>
+<div id="newsList" style="display:flex;flex-direction:column;gap:12px"></div>
+</main>
+</section>
+
+<section class="screen" id="history">
+<header><h1>ประวัติการใช้ไฟฟ้า</h1><p>ดูหน่วยไฟและค่าไฟย้อนหลัง</p></header>
+<main>
+<div class="card"><b>ค้นหาตามเดือน</b><label>เดือน<select id="hMonth"></select></label><button class="btn" id="hSearch">ค้นหา</button></div>
+<div class="card" id="hResult"></div>
+<div class="card"><b>ค้นหาเวลาใช้งาน</b><label>เดือน<select id="tMonth"></select></label><label>ช่วงเวลา<select id="tPeriod"></select></label><button class="btn out" id="tSearch">ค้นหาเวลาใช้งาน</button><div id="tResult"></div></div>
+<div class="mut" style="text-align:center">ข้อมูลการใช้ไฟเป็นข้อมูลตัวอย่าง</div>
+</main>
+</section>
+
+<section class="screen" id="book">
+<header><h1>ชำระค่าจองช่าง</h1><p>สแกน QR เพื่อยืนยันการจองคิว</p></header>
+<main id="bookBody"></main>
+</section>
+
+<section class="screen" id="map">
+<header><h1>ช่างกำลังมาหาคุณ</h1><p>ชำระเงินเรียบร้อยแล้ว</p></header>
+<main>
+<svg class="map" viewBox="0 0 360 280" role="img" aria-label="แผนที่ตัวอย่างแสดงเส้นทางจากช่างไปยังจุดหมายของคุณ"><rect width="360" height="280" fill="#EAF1E4"/><path d="M0 200 C80 170 140 250 220 230 S330 190 360 210 V280 H0Z" fill="#BFE0F2"/><g stroke="#fff" stroke-width="14" fill="none"><path d="M0 70H360M0 150H360M80 0V280M180 0V280M290 0V280"/></g><path d="M60 230H80V150H180V70H290V50" fill="none" stroke="#4B2A7B" stroke-width="5" stroke-linejoin="round"/><circle cx="60" cy="230" r="13" fill="#F5A623" stroke="#1F1535" stroke-width="2"/><text x="60" y="258" text-anchor="middle" font-size="13" font-weight="700" fill="#1F1535">ช่าง</text><circle cx="290" cy="50" r="13" fill="#4B2A7B" stroke="#fff" stroke-width="2"/><text x="290" y="28" text-anchor="middle" font-size="13" font-weight="700" fill="#1F1535">จุดหมายของคุณ</text></svg>
+<div class="card" id="mapInfo"></div>
+<div class="mut" style="text-align:center;font-size:13px">แผนที่และเวลาเป็นตัวอย่างคำนวณจากระยะทาง</div>
+<div class="sp"></div>
+<button class="btn out" data-toast="ตัวอย่าง: ระบบโทรหาช่างจะเชื่อมในแอปจริง">ติดต่อช่าง</button>
+<a class="btn" href="#home">กลับหน้าหลัก</a>
+</main>
+</section>
+
+<section class="screen" id="newsd">
+<header><h1>รายละเอียดข่าว</h1><p id="ndCat"></p></header>
+<main id="ndBody"></main>
+</section>
+
+<section class="screen" id="viewers">
+<header><h1>ผู้ดูบัญชี</h1><p>เพิ่มคนให้เข้ามาดูข้อมูลผู้ใช้ไฟของคุณได้</p></header>
+<main>
+<div class="card"><b>เพิ่มผู้ดู</b>
+<label>ชื่อ-นามสกุล<input id="vName" maxlength="40" autocomplete="off" placeholder="เช่น สมหญิง ใจดี"></label>
+<label>เบอร์โทรศัพท์<input id="vPhone" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="0XXXXXXXXX"></label>
+<div class="banner" style="font-size:14px">สิทธิ์ที่ให้: ดูอย่างเดียว</div>
+<span id="vErr" role="status" style="font-size:14px;min-height:20px"></span>
+<button class="btn" id="vAdd">เพิ่มผู้ดู</button></div>
+<div class="card"><b>ผู้ดูทำอะไรได้บ้าง</b><span>• ดูบิลค่าไฟและประวัติการใช้ไฟฟ้า</span><span>• อ่านข่าวสารไฟฟ้า</span><b>ผู้ดูทำไม่ได้</b><span>• ชำระเงินหรือหารจ่าย</span><span>• จองช่างไฟ</span><span>• เพิ่มหรือลบผู้ดูคนอื่น</span></div>
+<div class="card"><b>ผู้ดูทั้งหมด (<span id="vCount">0</span> คน)</b><div id="vList" style="display:flex;flex-direction:column;gap:12px"></div></div>
+</main>
+</section>
+
+<nav id="nav"><a href="#home" data-s="home payfull viewers">หน้าหลัก</a><a href="#area" data-s="area tech book map">ช่างไฟ</a><a href="#split" data-s="split pay">หารจ่าย</a><a href="#history" data-s="history">ประวัติ</a><a href="#news" data-s="news newsd">ข่าวสาร</a></nav>
+<div class="toast" id="toast" role="status"></div>
+</div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const TOTAL=124000;let n=3,area='',prov='';
+const D={'เชียงใหม่':['เมืองเชียงใหม่','สันทราย','หางดง'],'ขอนแก่น':['เมืองขอนแก่น','น้ำพอง','ชุมแพ'],'ชลบุรี':['เมืองชลบุรี','ศรีราชา','บางละมุง']};
+const SUB={'เมืองเชียงใหม่':['ศรีภูมิ','พระสิงห์','ช้างม่อย','ช้างคลาน','สุเทพ','แม่เหียะ'],'สันทราย':['สันทรายหลวง','สันทรายน้อย','สันพระเนตร','หนองหาร','ป่าไผ่'],'หางดง':['หางดง','หนองแก๋ว','หารแก้ว','หนองตอง','บ้านแหวน'],
+'เมืองขอนแก่น':['ในเมือง','ศิลา','พระลับ','บ้านเป็ด','ท่าพระ','สาวะถี'],'น้ำพอง':['น้ำพอง','วังชัย','หนองกุง','บัวใหญ่','สะอาด'],'ชุมแพ':['ชุมแพ','หนองไผ่','โนนหัน','ไชยสอ','ขัวเรียง'],
+'เมืองชลบุรี':['บางปลาสร้อย','แสนสุข','บ้านสวน','นาป่า','หนองรี','เสม็ด'],'ศรีราชา':['ศรีราชา','สุรศักดิ์','ทุ่งสุขลา','บึง','หนองขาม'],'บางละมุง':['บางละมุง','หนองปรือ','หนองปลาไหล','โป่ง','นาเกลือ']};
+let subMode='sel';
+function fillSub(){const l=$('#subList'),d=$('#dist').value;l.length=1;(SUB[d]||[]).forEach(x=>l.add(new Option(x,x)));l.disabled=!d}
+function setSubMode(m){subMode=m;$('#subSel').setAttribute('aria-pressed',m==='sel');$('#subTyp').setAttribute('aria-pressed',m==='typ');$('#subList').hidden=m!=='sel';$('#sub').hidden=m!=='typ';$('#subHint').hidden=m!=='typ'}
+function cleanSub(e){if(e.isComposing)return;const v=e.target.value,c=v.replace(/[^\p{L}\p{M}]/gu,'');if(c!==v){e.target.value=c;const h=$('#subHint');h.classList.add('bad');clearTimeout(h.t);h.t=setTimeout(()=>h.classList.remove('bad'),1800)}}
+const TECH={
+'':[['ช่างสมชาย ใจดี','วันนี้','1.2',350],['ช่างวิชัย รักงาน','พรุ่งนี้','3.5',400]],
+'เชียงใหม่':[['ช่างสมชาย ใจดี','วันนี้','1.2',350],['ช่างวิชัย รักงาน','พรุ่งนี้','3.5',400]],
+'ขอนแก่น':[['ช่างบุญช่วย แสนดี','วันนี้','0.9',300],['ช่างธนา มั่นคง','พรุ่งนี้','4.1',380]],
+'ชลบุรี':[['ช่างประเสริฐ ทองดี','วันนี้','1.8',450],['ช่างอนุชา ศรีสุข','วันนี้','2.6',400]]};
+let list=TECH[''],booked=null;
+const M=k=>'฿'+Number(k).toLocaleString('th-TH',{minimumFractionDigits:2});
+const provTxt=()=>prov?'จังหวัด'+prov:'ใกล้ตำแหน่งปัจจุบันของคุณ';
+const cur=()=>booked||(booked={t:list[0],p:prov});
+function techs(){
+  list=TECH[prov]||TECH[''];
+  $('#techList').innerHTML=list.map((t,i)=>`<div class="card"><div class="row"><div class="row" style="justify-content:flex-start"><div class="av"></div><div><b>${t[0]}</b><div style="font-size:14px;font-weight:600;color:var(--p)">${provTxt()}</div><div class="mut">ว่าง${t[1]} · ห่าง ${t[2]} กม.</div></div></div><div style="text-align:right"><div class="mut" style="font-size:13px">ค่าตัวช่าง</div><b style="font-size:18px;color:var(--p)">฿${t[3]}</b></div></div><div class="row"><button class="btn out sm" data-toast="ตัวอย่าง: ระบบโทรจะเชื่อมในแอปจริง">โทร</button><button class="btn sm book" data-i="${i}">จองคิว</button></div></div>`).join('')}
+function bookPage(){
+  const t=cur().t;
+  $('#bookBody').innerHTML=`<div class="card"><div class="row" style="justify-content:flex-start"><div class="av"></div><div><b>${t[0]}</b><div style="font-size:14px;font-weight:600;color:var(--p)">${provTxt()}</div><div class="mut">ว่าง${t[1]} · ห่าง ${t[2]} กม.</div></div></div><div class="row" style="border-top:1px solid var(--line);padding-top:10px"><span>ค่าตัวช่าง</span><b>${M(t[3])}</b></div><div class="row"><b>ยอดที่ต้องชำระ</b><span class="big" style="color:var(--p)">${M(t[3])}</span></div></div><div class="card" style="align-items:center"><svg class="qr" id="bkQr" role="img" aria-label="QR Code ตัวอย่าง" width="200" height="200"></svg><b>สแกนเพื่อชำระ ${M(t[3])}</b><span class="mut" style="font-size:13px">QR ตัวอย่าง · ใช้จ่ายจริงไม่ได้</span></div><div class="sp"></div><button class="btn" id="bkPaid">ฉันชำระแล้ว</button><a class="link" href="#tech">ยกเลิก</a>`;
+  drawQr($('#bkQr'),t[3]);
+}
+function mapPage(){
+  const t=cur().t,today=t[1]==='วันนี้',eta=Math.round(parseFloat(t[2])*4)+10;
+  let d=new Date();if(!today){d.setDate(d.getDate()+1);d.setHours(8,0,0,0)}
+  d=new Date(d.getTime()+eta*60000);
+  const tm=d.toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})+' น.';
+  const row=(a,b)=>`<div class="row" style="align-items:flex-start"><span class="mut">${a}</span><b style="text-align:right">${b}</b></div>`;
+  $('#mapInfo').innerHTML=row('ช่าง',t[0])+row('เวลาที่ช่างว่าง',today?'วันนี้ ตอนนี้ – 20:00 น.':'พรุ่งนี้ 08:00 – 17:00 น.')+row('ช่างจะถึงจุดหมาย',(today?'วันนี้ ':'พรุ่งนี้ ')+tm+(today?'<br><span style="font-weight:400">(อีกประมาณ '+eta+' นาที)</span>':''))+row('จุดหมาย',area||'ตำแหน่งปัจจุบันของคุณ')+row('ค่าตัวช่างที่ชำระแล้ว',M(t[3]));
+}
+const HM=[['มิ.ย. 2569',268,1030],['ก.ค. 2569',281,1085],['ส.ค. 2569',295,1140],['ก.ย. 2569',302,1175],['ต.ค. 2569',289,1120],['พ.ย. 2569',310,1240]];
+const HP=[['00:00–06:00 น. (ดึก)',12],['06:00–12:00 น. (เช้า)',24],['12:00–18:00 น. (บ่าย)',26],['18:00–24:00 น. (เย็น-ค่ำ)',38]];
+function histRows(){
+  const v=$('#hMonth').value,rows=v==='all'?HM:[HM[+v]];
+  const u=rows.reduce((a,r)=>a+r[1],0),m=rows.reduce((a,r)=>a+r[2],0);
+  $('#hResult').innerHTML=rows.map(r=>`<div><div class="row"><b>${r[0]}</b><span><b>${r[1]}</b> หน่วย · ${M(r[2])}</span></div><div class="bar"><i style="width:${Math.round(r[1]/350*100)}%"></i></div></div>`).join('')+(rows.length>1?`<div class="row" style="border-top:1px solid var(--line);padding-top:10px"><b>รวม ${rows.length} เดือน</b><b>${u} หน่วย · ${M(m)}</b></div>`:'');
+}
+function timeRes(){
+  const m=HM[+$('#tMonth').value],k=+$('#tPeriod').value,p=HP[k],u=Math.round(m[1]*p[1]/100);
+  $('#tResult').innerHTML=`<div class="banner"><div style="font-size:13px">${m[0]}</div><b style="font-size:17px">${p[0]}</b><div style="font-weight:400">ใช้ไฟ ${u} หน่วย (${p[1]}% ของทั้งเดือน)</div></div>`+HP.map((q,j)=>`<div style="margin-top:10px"><div class="row" style="font-size:14px"><span${j===k?' style="font-weight:700"':''}>${q[0]}</span><span>${Math.round(m[1]*q[1]/100)} หน่วย</span></div><div class="bar"><i style="width:${q[1]*2}%;background:${j===k?'var(--p)':'#B9AED0'}"></i></div></div>`).join('');
+}
+const baht=s=>'฿'+(s/100).toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2});
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)}
+function show(){
+  let id=location.hash.slice(1);
+  if(!id||id==='nav'||!document.getElementById(id)||!document.getElementById(id).classList.contains('screen'))id='home';
+  $$('.screen').forEach(s=>s.classList.toggle('on',s.id===id));
+  $('#nav').classList.toggle('on',true);
+  $$('#nav a').forEach(a=>a.classList.toggle('cur',a.dataset.s.split(' ').includes(id)));
+  $('#areaTxt').textContent=area||'ยังไม่ได้เลือกพื้นที่';
+  if(id==='payfull')drawQr($('#pfQr'),1240);if(id==='viewers')renderViewers();if(id==='newsd')renderNewsD();if(id==='tech')techs();if(id==='book')bookPage();if(id==='map')mapPage();if(id==='history')histRows();if(id==='split')people();if(id==='pay')pay();
+}
+function people(){
+  const base=Math.floor(TOTAL/n),last=TOTAL-base*(n-1);let h='<b>ผู้ร่วมจ่าย</b>';
+  for(let i=0;i<n;i++){const nm=i?'เพื่อนคนที่ '+i:'คุณ (สมชาย)',amt=i===n-1?last:base,ok=i===1;
+  h+=`<div class="row"><div class="row"><div class="av" style="width:40px;height:40px"></div><b>${nm}</b></div><div style="text-align:right"><b>${baht(amt)}</b><div><span class="st${ok?' ok':''}">${ok?'ชำระแล้ว':'รอชำระ'}</span></div></div></div>`}
+  $('#people').innerHTML=h;$('#n').textContent=n;
+}
+function drawQr(el,seed){
+  const N=25,r=(()=>{let s=seed;return()=>(s=(s*16807)%2147483647)/2147483647})(),g=[];
+  for(let y=0;y<N;y++){g[y]=[];for(let x=0;x<N;x++)g[y][x]=r()<.5}
+  [[0,0],[N-7,0],[0,N-7]].forEach(([X,Y])=>{for(let i=-1;i<8;i++)for(let j=-1;j<8;j++){const x=X+i,y=Y+j;if(x>=0&&y>=0&&x<N&&y<N)g[y][x]=i>=0&&i<7&&j>=0&&j<7&&(i%6===0||j%6===0||(i>=2&&i<=4&&j>=2&&j<=4))}});
+  let d='';for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(g[y][x])d+=`M${x} ${y}h1v1h-1z`;
+  el.setAttribute('viewBox','0 0 '+N+' '+N);el.innerHTML=`<rect width="${N}" height="${N}" fill="#fff"/><path d="${d}" fill="#1F1535"/>`;
+}
+function pay(){
+  const base=Math.floor(TOTAL/n);
+  $('#payN').textContent='หารจ่าย '+n+' คน';$('#payEach').textContent='ประมาณ '+baht(base)+' / คน';
+  $('#mine').textContent=baht(base);$('#qrCap').textContent='สแกนเพื่อชำระ '+baht(base);
+  drawQr($('#qr'),7+n);
+}
+Object.keys(D).forEach(p=>$('#prov').add(new Option(p,p)));
+$('#prov').onchange=e=>{const d=$('#dist');d.length=1;(D[e.target.value]||[]).forEach(x=>d.add(new Option(x,x)));d.disabled=!e.target.value;fillSub()};
+$('#dist').onchange=fillSub;
+$('#subSel').onclick=()=>setSubMode('sel');$('#subTyp').onclick=()=>{setSubMode('typ');$('#sub').focus()};
+$('#sub').addEventListener('input',cleanSub);$('#sub').addEventListener('compositionend',cleanSub);
+$('#geo').onclick=()=>{area='ตำแหน่งปัจจุบันของคุณ';prov='';location.hash='tech'};
+$('#find').onclick=()=>{const p=$('#prov').value,d=$('#dist').value;if(!p||!d){toast('กรุณาเลือกจังหวัดและเขต / อำเภอ');return}const sb=subMode==='sel'?$('#subList').value:$('#sub').value.trim();area=p+' › '+d+(sb?' › '+sb:'');prov=p;location.hash='tech'};
+$('#minus').onclick=()=>{if(n>2){n--;people()}};$('#plus').onclick=()=>{if(n<6){n++;people()}};
+$('#paid').onclick=()=>{toast('บันทึกการชำระเงินแล้ว');location.hash='home'};
+document.addEventListener('click',e=>{const na=e.target.closest('a.nitem');if(na)curNews=+na.dataset.i;const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.del!==undefined){const v=viewers.splice(+b.dataset.del,1)[0];saveViewers();renderViewers();toast('ลบสิทธิ์ของ '+v.name+' แล้ว')}
+  if(b.dataset.toast)toast(b.dataset.toast);
+  if(b.classList.contains('book')){booked={t:list[+b.dataset.i],p:prov};location.hash='book'}
+  if(b.id==='pfPaid'){toast('ชำระค่าไฟแล้ว');location.hash='home'}
+  if(b.id==='bkPaid'){toast('ชำระค่าจองช่างแล้ว');location.hash='map'}});
+$$('#svc .chip').forEach(c=>c.onclick=()=>{$$('#svc .chip').forEach(x=>x.setAttribute('aria-pressed',x===c))});
+$$('#cats .chip').forEach(c=>c.onclick=()=>{$$('#cats .chip').forEach(x=>x.setAttribute('aria-pressed',x===c));$$('#news [data-c]').forEach(e=>{if(!e.classList.contains('chip'))e.style.display=c.dataset.c==='all'||e.dataset.c===c.dataset.c?'':'none'})});
+const pick=a=>a[Math.floor(Math.random()*a.length)],rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pad=n=>String(n).padStart(2,'0');
+const esc=t=>t.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dTxt=d=>d.toLocaleDateString('th-TH',{weekday:'long',day:'numeric',month:'long',year:'numeric'}),tTxt=(h,m)=>pad(h)+':'+pad(m)+' น.';
+const dayOff=o=>{const x=new Date();x.setDate(x.getDate()+o);return x};
+const rArea=()=>{const p=pick(Object.keys(D));return p+' › '+pick(D[p])};
+let curNews=0;
+const NEWS=(()=>{
+  const h=rnd(6,14),m=pick([0,30]),dur=rnd(2,4);
+  return [
+   {c:'out',cat:'แจ้งเตือนด่วน',title:'แจ้งดับไฟฟ้าชั่วคราว',area:rArea(),dl:'วันที่ดับไฟ',date:dTxt(dayOff(rnd(1,7))),tl:'เวลาที่ดับไฟ',time:tTxt(h,m)+' – '+tTxt(h+dur,m),warn:1,
+    body:['กฟภ. มีความจำเป็นต้องดับไฟฟ้าชั่วคราวเพื่อปรับปรุงและบำรุงรักษาระบบจำหน่ายไฟฟ้า อาจมีผลกระทบกับผู้ใช้ไฟบางรายในพื้นที่ดังกล่าว','list:สำรองข้อมูลหรืองานที่ต้องใช้ไฟฟ้าก่อนถึงเวลาดับไฟ|ปิดและถอดปลั๊กอุปกรณ์ที่ไวต่อไฟกระชาก เช่น คอมพิวเตอร์ โทรทัศน์|หลังไฟกลับมา ให้รอสักครู่ก่อนเปิดเครื่องใช้ไฟฟ้า|หากไฟยังไม่กลับหลังเวลาที่แจ้ง ติดต่อ กฟภ. โทร 1129']},
+   {c:'ann',cat:'ประกาศ',title:'สถานการณ์ไฟฟ้าของประเทศวันนี้',area:rArea(),dl:'วันที่เผยแพร่',date:dTxt(dayOff(-rnd(0,1))),tl:'เวลาเผยแพร่',time:tTxt(rnd(8,18),pick([0,15,30,45])),
+    body:['[สรุปสถานการณ์ไฟฟ้าของประเทศจะแสดงที่นี่เมื่อเชื่อมต่อข้อมูลจริง]']},
+   {c:'tip',cat:'ประหยัดไฟ',title:'เคล็ดลับประหยัดไฟในบ้าน',area:rArea(),dl:'วันที่เผยแพร่',date:dTxt(dayOff(-rnd(0,3))),tl:'เวลาเผยแพร่',time:tTxt(rnd(8,18),pick([0,15,30,45])),
+    body:['ลดค่าไฟได้ง่ายๆ ด้วยการปรับพฤติกรรมการใช้ไฟฟ้าในบ้าน','list:ตั้งอุณหภูมิเครื่องปรับอากาศที่ 25-26 องศาเซลเซียส|ปิดไฟและเครื่องใช้ไฟฟ้าเมื่อไม่ได้ใช้งาน|ถอดปลั๊กอุปกรณ์ที่ไม่ได้ใช้เป็นเวลานาน|เลือกซื้ออุปกรณ์ไฟฟ้าที่มีฉลากประหยัดไฟเบอร์ 5']}];
+})();
+$('#newsList').innerHTML=NEWS.map((n,i)=>`<a class="card nitem${n.warn?' warn':''}" href="#newsd" data-i="${i}" data-c="${n.c}"><span class="mut" style="font-size:13px;${n.warn?'color:var(--warnt);font-weight:700':''}">${n.cat}</span><b style="font-size:17px">${n.title}</b><span style="font-size:14px">พื้นที่: ${n.area}</span><span style="font-size:14px">วัน: ${n.date}</span><span style="font-size:14px">เวลา: ${n.time}</span><span style="font-size:14px;font-weight:600;color:var(--p)">ดูรายละเอียด ›</span></a>`).join('');
+function renderNewsD(){
+  const n=NEWS[curNews]||NEWS[0],row=(a,b)=>`<div class="row" style="align-items:flex-start"><span class="mut">${a}</span><b style="text-align:right">${b}</b></div>`;
+  $('#ndCat').textContent=n.cat;
+  $('#ndBody').innerHTML=`<div class="card${n.warn?'':''}"${n.warn?' style="background:var(--warn)"':''}><b style="font-size:20px">${n.title}</b>${row('พื้นที่',n.area)}${row(n.dl,n.date)}${row(n.tl,n.time)}</div><div class="card">`+n.body.map(t=>t.startsWith('list:')?'<ul style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px">'+t.slice(5).split('|').map(x=>'<li>'+x+'</li>').join('')+'</ul>':'<span>'+t+'</span>').join('')+`</div><div class="mut" style="font-size:13px;text-align:center">ข่าวนี้เป็นข้อมูลตัวอย่าง พื้นที่ วัน และเวลาสุ่มใหม่ทุกครั้งที่เปิดเว็บ</div><div class="sp"></div><a class="btn out" href="#news">กลับไปข่าวสาร</a>`;
+}
+let viewers=[];
+try{viewers=JSON.parse(localStorage.getItem('peaViewers')||'[]')}catch(e){viewers=[]}
+function saveViewers(){try{localStorage.setItem('peaViewers',JSON.stringify(viewers))}catch(e){}}
+function renderViewers(){
+  $('#vCount').textContent=viewers.length;
+  $('#vList').innerHTML=viewers.length?viewers.map((v,i)=>`<div class="row"><div><b>${esc(v.name)}</b><div class="mut">${v.phone.slice(0,3)}-XXX-${v.phone.slice(6)}</div><span class="tag" style="margin-top:4px;display:inline-block">ดูอย่างเดียว</span></div><button class="btn out sm" style="width:auto;padding:0 14px" data-del="${i}" aria-label="ลบสิทธิ์ ${esc(v.name)}">ลบสิทธิ์</button></div>`).join(''):'<span class="mut">ยังไม่มีผู้ดู</span>';
+}
+function vMsg(t,bad){const e=$('#vErr');e.textContent=t;e.className=bad?'bad':'';e.style.color=bad?'':'var(--okt)'}
+$('#vName').addEventListener('input',e=>{if(e.isComposing)return;e.target.value=e.target.value.replace(/[^\p{L}\p{M} ]/gu,'')});
+$('#vPhone').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'')});
+$('#vAdd').onclick=()=>{
+  const name=$('#vName').value.trim().replace(/ +/g,' '),phone=$('#vPhone').value;
+  if(name.length<2)return vMsg('กรุณากรอกชื่อ-นามสกุล',1);
+  if(!/^0\d{9}$/.test(phone))return vMsg('เบอร์โทรต้องเป็นตัวเลข 10 หลัก ขึ้นต้นด้วย 0',1);
+  if(viewers.some(v=>v.phone===phone))return vMsg('เบอร์นี้ถูกเพิ่มเป็นผู้ดูแล้ว',1);
+  viewers.push({name,phone});saveViewers();$('#vName').value='';$('#vPhone').value='';vMsg('เพิ่ม '+name+' เป็นผู้ดูแล้ว',0);renderViewers();
+};
+$('#hMonth').add(new Option('ทุกเดือน (6 เดือนล่าสุด)','all'));
+HM.forEach((m,i)=>{$('#hMonth').add(new Option(m[0],i));$('#tMonth').add(new Option(m[0],i))});
+$('#tMonth').value=HM.length-1;
+HP.forEach((p,i)=>$('#tPeriod').add(new Option(p[0],i)));
+$('#hSearch').onclick=histRows;$('#tSearch').onclick=timeRes;
+addEventListener('hashchange',show);show();
+</script>
+</body>
+</html>
